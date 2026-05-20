@@ -1,0 +1,3 @@
+# MongoDB Connection URI
+MONGO_URI=mongodb+srv://hritvikwalia:<YOUR_PASSWORD>@cluster0.hsnmo11.mongodb.net/oms?retryWrites=true&w=majority&appName=Cluster0
+PORT=5000

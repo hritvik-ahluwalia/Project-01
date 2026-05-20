@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Premium Mini Order Management System with dynamic stock tracking, product CRUD, dashboard metrics, and interactive order placement.">
+  <title>Horizon | Mini Order Management System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  
+  <!-- Sidebar Navigation Overlay for Mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-container">
+    
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="logo-container">
+        <div class="logo-icon">
+          <!-- Translucent Box Emblem SVG -->
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <span class="logo-text">Horizon</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="nav-item active" data-target="dashboard-view">
+          <!-- Dashboard SVG Icon -->
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9"></rect>
+            <rect x="14" y="3" width="7" height="5"></rect>
+            <rect x="14" y="12" width="7" height="9"></rect>
+            <rect x="3" y="16" width="7" height="5"></rect>
+          </svg>
+          Dashboard
+        </a>
+        <a class="nav-item" data-target="products-view">
+          <!-- Products SVG Icon -->
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="7.5 4.21 12 6.81 16.5 4.21"></polyline>
+            <polyline points="7.5 19.79 7.5 14.6 12 12.01 16.5 14.6 16.5 19.79"></polyline>
+            <polyline points="12 12.01 12 6.81"></polyline>
+          </svg>
+          Products
+        </a>
+        <a class="nav-item" data-target="new-order-view" id="newOrderNavItem">
+          <!-- Cart Plus SVG Icon -->
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          New Order
+        </a>
+        <a class="nav-item" data-target="orders-view">
+          <!-- Receipt SVG Icon -->
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          Orders History
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="profile-avatar">AD</div>
+        <div class="profile-info">
+          <span class="profile-name">Admin Dashboard</span>
+          <span class="profile-role">Manager Account</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Sticky Top Header -->
+      <header class="main-header">
+        <button class="mobile-header-toggle" id="mobileToggle">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <div class="header-title">
+          <h1 id="viewTitle">Dashboard Overview</h1>
+        </div>
+        <div class="header-actions">
+          <div class="header-date">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span id="currentDateDisplay">May 20, 2026</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- View Wrapper for Tabs -->
+      <div class="content-wrapper">
+
+        <!-- ==========================================
+             DASHBOARD VIEW SECTION
+             ========================================== -->
+        <section id="dashboard-view" class="view-section active">
+          
+          <!-- KPI Stats Grid -->
+          <div class="kpi-grid">
+            <div class="glass-card kpi-card kpi-blue">
+              <div class="kpi-content">
+                <span class="kpi-label">Total Products</span>
+                <span class="kpi-value" id="kpiTotalProducts">0</span>
+                <span class="kpi-trend" id="kpiProductsBreakdown">0 categories registered</span>
+              </div>
+              <div class="kpi-icon-wrapper">
+                <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                </svg>
+              </div>
+            </div>
+
+            <div class="glass-card kpi-card kpi-cyan">
+              <div class="kpi-content">
+                <span class="kpi-label">Total Orders</span>
+                <span class="kpi-value" id="kpiTotalOrders">0</span>
+                <span class="kpi-trend" id="kpiOrdersPending">0 pending completion</span>
+              </div>
+              <div class="kpi-icon-wrapper">
+                <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="9" cy="21" r="1"></circle>
+                  <circle cx="20" cy="21" r="1"></circle>
+                  <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+              </div>
+            </div>
+
+            <div class="glass-card kpi-card kpi-green">
+              <div class="kpi-content">
+                <span class="kpi-label">Revenue Generated</span>
+                <span class="kpi-value" id="kpiTotalRevenue">$0.00</span>
+                <span class="kpi-trend">From completed orders</span>
+              </div>
+              <div class="kpi-icon-wrapper">
+                <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="1" x2="12" y2="23"></line>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+              </div>
+            </div>
+
+            <div class="glass-card kpi-card kpi-amber" id="kpiLowStockCard">
+              <div class="kpi-content">
+                <span class="kpi-label">Low Stock Alerts</span>
+                <span class="kpi-value" id="kpiLowStockCount">0</span>
+                <span class="kpi-trend">Items under 5 units</span>
+              </div>
+              <div class="kpi-icon-wrapper">
+                <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                  <line x1="12" y1="9" x2="12" y2="13"></line>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Secondary Grid: Analytics Chart & Low Stock list -->
+          <div class="dashboard-grid">
+            
+            <!-- Custom Analytics SVG Line Graph -->
+            <div class="glass-card">
+              <div class="dashboard-card-title">
+                <h2>Revenue Performance</h2>
+                <span class="badge-category" style="border-color: rgba(99,102,241,0.2); color: #818cf8;">Last 7 Orders</span>
+              </div>
+              <div class="chart-container" id="revenueChartContainer">
+                <div class="chart-tooltip" id="chartTooltip"></div>
+                <!-- Dynamic SVG Chart Canvas -->
+                <svg class="chart-svg-container" id="revenueSvgChart" viewBox="0 0 600 240" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="chart-gradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.85"/>
+                      <stop offset="100%" stop-color="#6366f1" stop-opacity="0.25"/>
+                    </linearGradient>
+                    <linearGradient id="chart-bg-gradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="rgba(99, 102, 241, 0.15)"/>
+                      <stop offset="100%" stop-color="rgba(99, 102, 241, 0)"/>
+                    </linearGradient>
+                  </defs>
+                  
+                  <!-- Gridlines will be inserted via JS -->
+                  <g id="chartGridLines"></g>
+                  
+                  <!-- Trend Line paths -->
+                  <path id="chartFillPath" class="svg-trend-path" style="stroke: none;" d="M 0 240 L 600 240 Z"></path>
+                  <path id="chartLinePath" class="svg-trend-path" style="fill: none;" d=""></path>
+                  
+                  <!-- Dots group -->
+                  <g id="chartPointsGroup"></g>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Low Stock Warnings Tracker -->
+            <div class="glass-card">
+              <div class="dashboard-card-title">
+                <h2>Inventory Warnings</h2>
+                <span class="text-danger" style="font-size: 0.78rem; font-weight:700;">Critical Levels (&lt; 5)</span>
+              </div>
+              <div class="low-stock-list" id="lowStockItemsList">
+                <!-- Seeding dynamic values -->
+                <div class="empty-state">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <p>Calculating inventory stock levels...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             PRODUCTS REGISTRY MODULE (CRUD)
+             ========================================== -->
+        <section id="products-view" class="view-section">
+          <div class="glass-card">
+            
+            <!-- Controls panel -->
+            <div class="filter-bar">
+              <div class="search-input-wrapper">
+                <input type="text" class="search-input" id="productSearch" placeholder="Search products by title or category...">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </div>
+
+              <div class="filter-actions">
+                <select class="select-dropdown" id="productCategoryFilter">
+                  <option value="All">All Categories</option>
+                  <!-- Categories seeded here -->
+                </select>
+
+                <button class="btn btn-primary" id="openAddProductModalBtn">
+                  <svg viewBox="0 0 24 24">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  Add Product
+                </button>
+              </div>
+            </div>
+
+            <!-- Registry table -->
+            <div class="table-container">
+              <table class="custom-table" id="productsTable">
+                <thead>
+                  <tr>
+                    <th>Product details</th>
+                    <th>Category</th>
+                    <th style="text-align: right;">Price</th>
+                    <th style="text-align: center;">Stock status</th>
+                    <th style="text-align: right; padding-right: 2rem;">Stock level</th>
+                    <th style="text-align: right; padding-right: 1.5rem;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTableBody">
+                  <!-- JS Injection -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination footer -->
+            <div class="pagination">
+              <span id="productShowingText">Showing 0 of 0 entries</span>
+              <div class="filter-actions" style="gap: 0.5rem;" id="productPaginationContainer">
+                <!-- JS Inject buttons -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             NEW ORDER CREATION MODULE (WIZARD FLOW)
+             ========================================== -->
+        <section id="new-order-view" class="view-section">
+          <div class="order-split-layout">
+            
+            <!-- Left Side: Catalog selector card -->
+            <div class="glass-card" style="min-height: 500px;">
+              <div class="filter-bar" style="margin-bottom: 1.25rem;">
+                <div class="search-input-wrapper" style="max-width: 280px; min-width: 150px;">
+                  <input type="text" class="search-input" id="catalogSearch" placeholder="Search catalog...">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                </div>
+                
+                <select class="select-dropdown" id="catalogCategoryFilter" style="min-width: 140px; padding: 0.65rem 1.5rem 0.65rem 0.75rem;">
+                  <option value="All">All Categories</option>
+                </select>
+              </div>
+
+              <!-- Available products catalog list -->
+              <div class="catalog-grid" id="catalogGrid">
+                <!-- Dynamic display cards -->
+              </div>
+            </div>
+
+            <!-- Right Side: Invoice checkout cart summary -->
+            <div class="glass-card checkout-card">
+              <div class="checkout-header">
+                <h3>
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                  </svg>
+                  Selected Products
+                </h3>
+                <button class="clear-cart-btn" id="clearCartBtn">Clear Cart</button>
+              </div>
+
+              <!-- Cart items content -->
+              <div class="cart-items-container" id="cartItemsList">
+                <!-- Seeding indicators -->
+                <div class="empty-state" style="height: 180px;">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <p>Cart is currently empty.<br>Click items in the catalog to add them.</p>
+                </div>
+              </div>
+
+              <!-- Coupon code & Customer identification -->
+              <div class="checkout-fields">
+                <div class="field-group">
+                  <label for="customerName">Customer Name *</label>
+                  <input type="text" class="checkout-input" id="customerName" placeholder="Enter customer's name">
+                </div>
+
+                <div class="field-group">
+                  <label for="couponCode">Promo Code</label>
+                  <div class="coupon-row">
+                    <input type="text" class="checkout-input" id="couponCode" placeholder="e.g. WELCOME10">
+                    <button class="btn btn-secondary" id="applyCouponBtn" style="padding: 0.75rem 1rem;">Apply</button>
+                  </div>
+                  <span id="couponFeedbackMessage" style="font-size: 0.75rem; font-weight: 500; display:none;"></span>
+                </div>
+              </div>
+
+              <!-- Checkout Math Box -->
+              <div class="checkout-summary">
+                <div class="summary-row">
+                  <span>Subtotal</span>
+                  <span id="summarySubtotal">$0.00</span>
+                </div>
+                <div class="summary-row" id="summaryDiscountRow" style="display: none;">
+                  <span>Discount</span>
+                  <span class="discount-text" id="summaryDiscount">-$0.00</span>
+                </div>
+                <div class="summary-row">
+                  <span>Estimated Tax (8%)</span>
+                  <span id="summaryTax">$0.00</span>
+                </div>
+                <div class="summary-row total-row">
+                  <span>Total Amount</span>
+                  <span id="summaryTotal">$0.00</span>
+                </div>
+              </div>
+
+              <button class="btn btn-primary" id="placeOrderBtn" style="width: 100%; padding: 0.9rem;">
+                Place Customer Order
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             ORDERS LIST & STATUS MONITOR VIEW
+             ========================================== -->
+        <section id="orders-view" class="view-section">
+          <div class="glass-card">
+            
+            <!-- Controls panel -->
+            <div class="filter-bar">
+              <div class="search-input-wrapper">
+                <input type="text" class="search-input" id="orderSearch" placeholder="Search orders by customer or ID...">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </div>
+
+              <div class="filter-actions">
+                <select class="select-dropdown" id="orderStatusFilter">
+                  <option value="All">All Statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Processing">Processing</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Orders Table Registry -->
+            <div class="table-container">
+              <table class="custom-table" id="ordersTable">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer Name</th>
+                    <th>Date placed</th>
+                    <th style="text-align: center;">Item quantity</th>
+                    <th style="text-align: right;">Total price</th>
+                    <th style="text-align: center;">Order status</th>
+                    <th style="text-align: right; padding-right: 1.5rem;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="ordersTableBody">
+                  <!-- Dynamic display logic -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination footer -->
+            <div class="pagination">
+              <span id="orderShowingText">Showing 0 of 0 entries</span>
+              <div class="filter-actions" style="gap: 0.5rem;" id="orderPaginationContainer">
+                <!-- Dynamic injection -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ==========================================
+       MODAL: PRODUCT ADD / EDIT PANEL
+       ========================================== -->
+  <div class="modal-overlay" id="productModalOverlay">
+    <div class="modal-container">
+      <button class="modal-close" id="closeProductModalBtn">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      
+      <div class="modal-header">
+        <h3 id="productModalTitle">Add New Product</h3>
+        <p id="productModalSubtitle">Fill out details below to register a product into inventory.</p>
+      </div>
+
+      <form class="modal-form" id="productForm" onsubmit="event.preventDefault();">
+        <input type="hidden" id="productFormId">
+        
+        <div class="field-group">
+          <label for="productFormName">Product Name *</label>
+          <input type="text" class="checkout-input" id="productFormName" placeholder="e.g. Mechanical Keyboard" required>
+        </div>
+
+        <div class="field-group">
+          <label for="productFormCategory">Category *</label>
+          <select class="select-dropdown" id="productFormCategory" style="width: 100%;" required>
+            <option value="" disabled selected>Select category...</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Apparel">Apparel</option>
+            <option value="Home & Kitchen">Home & Kitchen</option>
+            <option value="Books">Books</option>
+            <option value="Fitness & Outdoors">Fitness & Outdoors</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="field-group">
+            <label for="productFormPrice">Price ($) *</label>
+            <input type="number" class="checkout-input" id="productFormPrice" placeholder="0.00" step="0.01" min="0.01" required>
+          </div>
+
+          <div class="field-group">
+            <label for="productFormStock">Stock Quantity *</label>
+            <input type="number" class="checkout-input" id="productFormStock" placeholder="0" min="0" step="1" required>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelProductFormBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveProductFormBtn">Create Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: DELETE CONFIRMATION DIALOG
+       ========================================== -->
+  <div class="modal-overlay" id="deleteConfirmOverlay">
+    <div class="modal-container" style="max-width: 400px;">
+      <div class="modal-header" style="margin-bottom: 1.25rem;">
+        <h3 class="text-danger" style="display: flex; align-items:center; gap: 0.5rem;">
+          <svg viewBox="0 0 24 24" style="width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:2;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path></svg>
+          Delete Product?
+        </h3>
+        <p style="margin-top: 0.5rem;">Are you absolutely sure you want to delete this product? This action is irreversible.</p>
+      </div>
+
+      <div style="background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.1); border-radius:8px; padding: 0.85rem; font-size:0.8rem; color: #f87171; line-height:1.4;">
+        <strong>Warning:</strong> Deleting this item won't affect past completed orders, but will prevent any new orders from choosing this product.
+      </div>
+
+      <div class="modal-footer" style="margin-top: 1.5rem;">
+        <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: ORDER DETAIL & INVOICE MANAGEMENT
+       ========================================== -->
+  <div class="modal-overlay" id="orderDetailOverlay">
+    <div class="modal-container modal-large">
+      <button class="modal-close" id="closeOrderDetailBtn">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+
+      <div class="invoice-top">
+        <div class="invoice-meta">
+          <span class="invoice-id" id="invoiceOrderId">ORD-000000</span>
+          <span class="invoice-date" id="invoiceDate">Placed on May 20, 2026</span>
+          <span id="invoiceCustomer" style="font-weight: 600; color: var(--text-primary); margin-top: 0.5rem;">Customer: -</span>
+        </div>
+
+        <div class="invoice-status-section">
+          <span class="badge-status" id="invoiceStatusBadge">Pending</span>
+          <div class="field-group" style="align-items: flex-end; margin-top: 0.5rem;">
+            <select class="select-dropdown" id="invoiceStatusSelector" style="min-width: 155px; padding: 0.5rem 1.5rem 0.5rem 0.75rem; font-size: 0.8rem;">
+              <option value="Pending">Pending</option>
+              <option value="Processing">Processing</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progressive flow bar tracker -->
+      <div class="status-tracker-container">
+        <div style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+          Order Status Tracker
+        </div>
+        <div class="status-tracker">
+          <!-- Width will be updated dynamically based on status progress -->
+          <div class="tracker-progress-line" id="trackerProgressLine" style="width: 0%;"></div>
+          
+          <div class="status-step" id="step-Pending">
+            <div class="status-step-circle">1</div>
+            <span class="status-step-label">Pending</span>
+          </div>
+
+          <div class="status-step" id="step-Processing">
+            <div class="status-step-circle">2</div>
+            <span class="status-step-label">Processing</span>
+          </div>
+
+          <div class="status-step" id="step-Completed">
+            <div class="status-step-circle">3</div>
+            <span class="status-step-label">Completed</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Items Table Breakdowns -->
+      <div class="invoice-body">
+        <div style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem;">
+          Itemized Summary
+        </div>
+        <div class="table-container" style="border: 1px solid var(--border-color); border-radius: var(--border-radius-md); background: rgba(0,0,0,0.1);">
+          <table class="custom-table" style="font-size: 0.85rem;">
+            <thead>
+              <tr>
+                <th style="padding: 0.75rem 1rem;">Item details</th>
+                <th style="text-align: right; padding: 0.75rem 1rem;">Price</th>
+                <th style="text-align: center; padding: 0.75rem 1rem;">Quantity</th>
+                <th style="text-align: right; padding: 0.75rem 1rem;">Total</th>
+              </tr>
+            </thead>
+            <tbody id="invoiceItemsTableBody">
+              <!-- Seed detail fields -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Financial calculations -->
+      <div class="order-split-layout" style="grid-template-columns: 1.2fr 1fr; gap: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1.25rem;">
+        <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+          <strong>Manager Note:</strong> Status changes occur in real-time. Transitioning an order status to <strong>Cancelled</strong> automatically returns stock quantities back to product catalog inventory.
+        </div>
+        
+        <div class="checkout-summary" style="margin-bottom: 0; padding: 1rem;">
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="invoiceSubtotal">$0.00</span>
+          </div>
+          <div class="summary-row" id="invoiceDiscountRow" style="display: none;">
+            <span>Discount</span>
+            <span class="discount-text" id="invoiceDiscount">-$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>Tax (8%)</span>
+            <span id="invoiceTax">$0.00</span>
+          </div>
+          <div class="summary-row total-row" style="font-size: 1.05rem;">
+            <span>Total Amount</span>
+            <span id="invoiceTotal">$0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="margin-top: 1.5rem; padding-top: 1rem;">
+        <button type="button" class="btn btn-secondary" id="closeInvoiceBtn" style="padding: 0.6rem 1.2rem;">Close Invoice</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       TOAST SYSTEM (NOTIFICATIONS CAPTURE)
+       ========================================== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Core App Controller Script -->
+  <script src="app.js"></script>
+</body>
+</html>
